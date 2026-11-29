@@ -5,8 +5,11 @@ import { logout } from '../store/authSlice';
 
 export default function Navbar() {
   const { user } = useSelector((state: RootState) => state.auth);
+  const { items } = useSelector((state: RootState) => state.cart);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -27,11 +30,16 @@ export default function Navbar() {
           <Link to="/menu" className="hover:text-amber-400 transition">
             Thực đơn
           </Link>
-            {(user?.role === 'admin' || user?.role === 'staff') && (
+          <Link to="/cart" className="hover:text-amber-400 transition">
+            Giỏ hàng ({totalItems})
+          </Link>
+
+          {(user?.role === 'admin' || user?.role === 'staff') && (
             <Link to="/admin/menu" className="hover:text-amber-400 transition">
-                Quản lý món
+              Quản lý món
             </Link>
-            )}
+          )}
+
           {user ? (
             <div className="flex items-center gap-4">
               <span className="text-amber-400">

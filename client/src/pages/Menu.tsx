@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import api from '../services/api';
+import { addToCart } from '../store/cartSlice';
 
 interface MenuItem {
   _id: string;
@@ -18,6 +20,8 @@ export default function Menu() {
   const [category, setCategory] = useState('Tất cả');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const fetchMenu = async () => {
@@ -103,13 +107,22 @@ export default function Menu() {
                   <span className="text-lg font-bold text-amber-500">
                     {item.price.toLocaleString('vi-VN')} đ
                   </span>
-                  <span
-                    className={`text-xs font-medium ${
-                      item.isAvailable ? 'text-emerald-400' : 'text-red-400'
-                    }`}
+                  <button
+                    disabled={!item.isAvailable}
+                    onClick={() =>
+                      dispatch(
+                        addToCart({
+                          _id: item._id,
+                          name: item.name,
+                          price: item.price,
+                          image: item.image,
+                        })
+                      )
+                    }
+                    className="bg-amber-500 hover:bg-amber-600 disabled:bg-zinc-800 disabled:text-zinc-500 text-zinc-950 text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
                   >
-                    {item.isAvailable ? 'Còn món' : 'Hết món'}
-                  </span>
+                    {item.isAvailable ? '+ Thêm vào giỏ' : 'Hết món'}
+                  </button>
                 </div>
               </div>
             </div>

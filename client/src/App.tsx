@@ -5,6 +5,7 @@ import Menu from './pages/Menu';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminMenu from './pages/AdminMenu';
+import Cart from './pages/Cart';
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/menu" element={<Menu />} />
+        <Route path="/cart" element={<Cart />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/admin/menu" element={<AdminMenu />} />
