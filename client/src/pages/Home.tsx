@@ -1,31 +1,125 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import api from '../services/api';
+import { addToCart } from '../store/cartSlice';
+
+interface MenuItem {
+  _id: string;
+  name: string;
+  price: number;
+  image: string;
+  isAvailable: boolean;
+}
 
 export default function Home() {
+  const [featured, setFeatured] = useState<MenuItem[]>([]);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const fetchFeatured = async () => {
+      try {
+        const res = await api.get('/menu');
+        setFeatured(res.data.slice(0, 4));
+      } catch (err) {
+        console.error('Lỗi tải món nổi bật:', err);
+      }
+    };
+    fetchFeatured();
+  }, []);
+
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center px-4 text-center">
-      <span className="text-amber-500 font-semibold tracking-widest uppercase text-sm mb-3">
-        Ẩm thực tinh hoa
-      </span>
-      <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 max-w-3xl leading-tight">
-        Đặt Bàn & Gọi Món Trực Tuyến Nhanh Chóng
-      </h1>
-      <p className="text-zinc-400 max-w-xl mb-8 text-lg">
-        Trải nghiệm không gian sang trọng, thực đơn đa dạng và đặt chỗ trước chỉ trong vài giây.
-      </p>
-      <div className="flex gap-4">
-        <Link
-          to="/menu"
-          className="bg-amber-500 hover:bg-amber-600 text-zinc-950 font-semibold px-6 py-3 rounded-lg transition"
-        >
-          Xem Thực Đơn
-        </Link>
-        <Link
-          to="/register"
-          className="border border-zinc-700 hover:border-amber-500 text-zinc-200 px-6 py-3 rounded-lg transition"
-        >
-          Tạo Tài Khoản
-        </Link>
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
+      <div className="bg-stone-900 text-white rounded-2xl p-8 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-bold leading-snug mb-4">
+            HƯƠNG VỊ TINH HOA — ĐẶT BÀN TRONG 30 GIÂY
+          </h1>
+          <p className="text-stone-300 mb-8">
+            Khám phá thực đơn đặc sắc, chọn vị trí bàn yêu thích và gọi món trực tuyến nhanh chóng.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Link
+              to="/booking"
+              className="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-3 rounded-lg transition"
+            >
+              Đặt bàn ngay
+            </Link>
+            <Link
+              to="/menu"
+              className="border border-white hover:bg-white hover:text-stone-900 text-white font-semibold px-6 py-3 rounded-lg transition"
+            >
+              Xem thực đơn
+            </Link>
+          </div>
+        </div>
+
+        <div className="h-56 md:h-64 rounded-xl overflow-hidden bg-stone-800 border border-stone-700">
+          <img
+            src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"
+            alt="Không gian nhà hàng PTIT Bistro"
+            className="w-full h-full object-cover"
+          />
+        </div>
       </div>
+
+      <div>
+        <h2 className="text-xl font-bold text-slate-800 uppercase mb-6">
+          Món ăn nổi bật (Best Seller)
+        </h2>
+
+        {featured.length === 0 ? (
+          <p className="text-slate-500 text-center py-8 bg-white rounded-xl border border-gray-200">
+            Chưa có món ăn nào. Hãy đăng nhập Admin để thêm món vào thực đơn.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featured.map((item) => (
+              <div
+                key={item._id}
+                className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between"
+              >
+                <div>
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-full h-40 object-cover rounded-lg mb-4"
+                  />
+                  <h3 className="font-semibold text-slate-900 mb-2">
+                    {item.name}
+                  </h3>
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-red-600 font-bold">
+                    {item.price.toLocaleString('vi-VN')}đ
+                  </span>
+                  <button
+                    disabled={!item.isAvailable}
+                    onClick={() =>
+                      dispatch(
+                        addToCart({
+                          _id: item._id,
+                          name: item.name,
+                          price: item.price,
+                          image: item.image,
+                        })
+                      )
+                    }
+                    className="bg-amber-600 hover:bg-amber-700 disabled:bg-gray-300 text-white text-xs font-semibold px-4 py-2 rounded-lg transition cursor-pointer"
+                  >
+                    + Thêm
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <footer className="bg-gray-200 text-slate-700 text-sm text-center py-4 px-4 rounded-xl">
+        Footer: Địa chỉ Cầu Giấy, Hà Nội | Giờ mở cửa: 10:00 - 22:00 | Hotline: 09xx.xxx.xxx
+      </footer>
     </div>
   );
 }
