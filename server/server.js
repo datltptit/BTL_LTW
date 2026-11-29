@@ -28,7 +28,7 @@ app.use('/api/orders', require('./routes/orderRoutes'));
 
 // (Giữ lại các routes auth/admin của TV1 & TV3 tại đây nếu có)
 
-app.use('/api/*', (req, res) => {
+app.use('/api', (req, res) => {
   res.status(404).json({ success: false, message: `Không tìm thấy API ${req.originalUrl}` });
 });
 
