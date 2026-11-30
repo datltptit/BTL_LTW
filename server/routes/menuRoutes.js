@@ -7,12 +7,12 @@ const {
   updateMenu,
   deleteMenu,
 } = require('../controllers/menuController');
-const { protect, authorize } = require('../middlewares/authMiddleware');
+const { protect, authorizeRoles } = require('../middleware/authMiddleware');
 
 router.get('/', getAllMenu);
 router.get('/:id', getMenuById);
-router.post('/', protect, authorize('admin', 'staff'), createMenu);
-router.put('/:id', protect, authorize('admin', 'staff'), updateMenu);
-router.delete('/:id', protect, authorize('admin', 'staff'), deleteMenu);
+router.post('/', protect, authorizeRoles('admin', 'staff'), createMenu);
+router.put('/:id', protect, authorizeRoles('admin', 'staff'), updateMenu);
+router.delete('/:id', protect, authorizeRoles('admin', 'staff'), deleteMenu);
 
 module.exports = router;
