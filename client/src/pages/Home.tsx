@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import api from '../services/api';
+import api, { formatVND } from '../services/api';
 import { addToCart } from '../store/cartSlice';
 
 interface MenuItem {
@@ -9,20 +9,25 @@ interface MenuItem {
   name: string;
   price: number;
   image: string;
+  category?: string;
   isAvailable: boolean;
 }
 
 export default function Home() {
   const [featured, setFeatured] = useState<MenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const dispatch = useDispatch();
 
   useEffect(() => {
     const fetchFeatured = async () => {
       try {
-        const res = await api.get('/menu');
-        setFeatured(res.data.slice(0, 4));
+        // Giới hạn 4 món ở server để tối biến payload
+        const res = await api.get('/menu?limit=4');
+        setFeatured(res.data || []);
       } catch (err) {
         console.error('Lỗi tải món nổi bật:', err);
+      } finally {
+        setLoading(false);
       }
     };
     fetchFeatured();
@@ -30,6 +35,7 @@ export default function Home() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
+      {/* Hero Banner */}
       <div className="bg-stone-900 text-white rounded-2xl p-8 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
         <div>
           <h1 className="text-3xl md:text-4xl font-bold leading-snug mb-4">
@@ -63,12 +69,19 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Featured Dishes */}
       <div>
         <h2 className="text-xl font-bold text-slate-800 uppercase mb-6">
           Món ăn nổi bật (Best Seller)
         </h2>
 
-        {featured.length === 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-80 animate-pulse rounded-xl bg-gray-200" />
+            ))}
+          </div>
+        ) : featured.length === 0 ? (
           <p className="text-slate-500 text-center py-8 bg-white rounded-xl border border-gray-200">
             Chưa có món ăn nào. Hãy đăng nhập Admin để thêm món vào thực đơn.
           </p>
@@ -85,14 +98,12 @@ export default function Home() {
                     alt={item.name}
                     className="w-full h-40 object-cover rounded-lg mb-4"
                   />
-                  <h3 className="font-semibold text-slate-900 mb-2">
-                    {item.name}
-                  </h3>
+                  <h3 className="font-semibold text-slate-900 mb-2">{item.name}</h3>
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
                   <span className="text-red-600 font-bold">
-                    {item.price.toLocaleString('vi-VN')}đ
+                    {formatVND(item.price)}
                   </span>
                   <button
                     disabled={!item.isAvailable}
