@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
+import { ArrowRight, Clock3, MapPin, Plus, Star } from 'lucide-react';
 import api, { formatVND } from '../services/api';
 import { addToCart } from '../store/cartSlice';
 
@@ -34,77 +35,76 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
-      {/* Hero Banner */}
-      <div className="bg-stone-900 text-white rounded-2xl p-8 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-bold leading-snug mb-4">
-            HƯƠNG VỊ TINH HOA — ĐẶT BÀN TRONG 30 GIÂY
+    <div className="mx-auto max-w-7xl space-y-16 px-4 py-7 sm:px-6 sm:py-10">
+      <section className="relative isolate min-h-[440px] overflow-hidden rounded-[2rem] bg-stone-900 text-white shadow-xl shadow-stone-900/10">
+        <img
+          src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=85"
+          alt="Không gian nhà hàng PTIT Bistro"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-stone-950 via-stone-950/85 to-stone-950/15" />
+        <div className="flex min-h-[440px] max-w-2xl flex-col justify-center px-6 py-12 sm:px-10 lg:px-14">
+          <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-amber-200/30 bg-stone-950/30 px-3 py-1.5 text-xs font-semibold tracking-wide text-amber-200 backdrop-blur">
+            <Star size={13} fill="currentColor" /> HƯƠNG VỊ ĐƯỢC CHỌN LỌC
+          </span>
+          <h1 className="max-w-xl font-sans text-4xl font-semibold leading-[1.12] tracking-normal sm:text-5xl lg:text-6xl">
+            Bữa ăn ngon <span className="whitespace-nowrap">bắt</span> đầu từ những điều <span className="italic text-amber-300">chân thành.</span>
           </h1>
-          <p className="text-stone-300 mb-8">
-            Khám phá thực đơn đặc sắc, chọn vị trí bàn yêu thích và gọi món trực tuyến nhanh chóng.
+          <p className="mt-5 max-w-lg text-sm leading-7 text-stone-200 sm:text-base">
+            Nguyên liệu tươi mỗi ngày, món ăn đậm vị và không gian ấm cúng — dành cho những cuộc gặp gỡ đáng nhớ.
           </p>
-          <div className="flex flex-wrap gap-4">
-            <Link
-              to="/booking"
-              className="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-3 rounded-lg transition"
-            >
-              Đặt bàn ngay
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/booking" className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-6 py-3 text-sm font-bold text-stone-950 transition hover:bg-amber-200">
+              Đặt bàn ngay <ArrowRight size={16} />
             </Link>
-            <Link
-              to="/menu"
-              className="border border-white hover:bg-white hover:text-stone-900 text-white font-semibold px-6 py-3 rounded-lg transition"
-            >
-              Xem thực đơn
+            <Link to="/menu" className="rounded-full border border-white/50 px-6 py-3 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10">
+              Khám phá thực đơn
             </Link>
           </div>
+          <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-stone-200">
+            <span className="inline-flex items-center gap-2"><MapPin size={14} className="text-amber-300" /> Cầu Giấy, Hà Nội</span>
+            <span className="inline-flex items-center gap-2"><Clock3 size={14} className="text-amber-300" /> Mở cửa 10:00 – 22:00</span>
+          </div>
         </div>
+      </section>
 
-        <div className="h-56 md:h-64 rounded-xl overflow-hidden bg-stone-800 border border-stone-700">
-          <img
-            src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"
-            alt="Không gian nhà hàng PTIT Bistro"
-            className="w-full h-full object-cover"
-          />
+      <section>
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-orange-800">Được yêu thích</p>
+            <h2 className="font-serif text-3xl font-semibold text-stone-900 sm:text-4xl">Món ngon nổi bật</h2>
+            <p className="mt-2 text-sm text-stone-500">Những lựa chọn làm nên hương vị của PTIT Bistro.</p>
+          </div>
+          <Link to="/menu" className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-stone-900 hover:text-stone-950">
+            Xem tất cả <ArrowRight size={15} />
+          </Link>
         </div>
-      </div>
-
-      {/* Featured Dishes */}
-      <div>
-        <h2 className="text-xl font-bold text-slate-800 uppercase mb-6">
-          Món ăn nổi bật (Best Seller)
-        </h2>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-80 animate-pulse rounded-xl bg-gray-200" />
+              <div key={n} className="h-80 animate-pulse rounded-3xl bg-stone-200" />
             ))}
           </div>
         ) : featured.length === 0 ? (
-          <p className="text-slate-500 text-center py-8 bg-white rounded-xl border border-gray-200">
+          <p className="rounded-2xl border border-stone-200 bg-white py-10 text-center text-stone-500">
             Chưa có món ăn nào. Hãy đăng nhập Admin để thêm món vào thực đơn.
           </p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((item) => (
               <div
                 key={item._id}
-                className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between"
+                className="group flex flex-col overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-900/10"
               >
-                <div>
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-full h-40 object-cover rounded-lg mb-4"
-                  />
-                  <h3 className="font-semibold text-slate-900 mb-2">{item.name}</h3>
+                <div className="relative h-52 overflow-hidden bg-stone-100">
+                  <img src={item.image} alt={item.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-stone-700 backdrop-blur">{item.category || 'Bếp nhà'}</span>
                 </div>
-
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-red-600 font-bold">
-                    {formatVND(item.price)}
-                  </span>
+                <div className="flex flex-1 flex-col p-4">
+                  <h3 className="font-semibold text-stone-900">{item.name}</h3>
+                  <div className="mt-auto flex items-center justify-between pt-5">
+                    <span className="text-base font-bold text-orange-900">{formatVND(item.price)}</span>
                   <button
                     disabled={!item.isAvailable}
                     onClick={() =>
@@ -117,20 +117,18 @@ export default function Home() {
                         })
                       )
                     }
-                    className="bg-amber-600 hover:bg-amber-700 disabled:bg-gray-300 text-white text-xs font-semibold px-4 py-2 rounded-lg transition cursor-pointer"
+                    aria-label={`Thêm ${item.name} vào giỏ hàng`}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-stone-900 text-white transition hover:bg-orange-900 disabled:bg-stone-300"
                   >
-                    + Thêm
+                    <Plus size={17} />
                   </button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </div>
-
-      <footer className="bg-gray-200 text-slate-700 text-sm text-center py-4 px-4 rounded-xl">
-        Footer: Địa chỉ Cầu Giấy, Hà Nội | Giờ mở cửa: 10:00 - 22:00 | Hotline: 09xx.xxx.xxx
-      </footer>
+      </section>
     </div>
   );
 }

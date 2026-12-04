@@ -105,31 +105,41 @@ export const BookingPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <header className="mb-8">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-orange-800">Dành riêng cho bạn</p>
+        <h1 className="font-serif text-4xl font-semibold text-stone-900 sm:text-5xl">Đặt bàn</h1>
+        <p className="mt-3 max-w-xl text-sm leading-6 text-stone-500">Chọn thời gian và vị trí phù hợp. Chúng tôi sẽ chuẩn bị một chỗ ngồi thật thoải mái cho bạn.</p>
+      </header>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Cột trái: Sơ đồ bàn trực quan */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-7">
-          <h2 className="text-base font-bold uppercase text-gray-800">
+        <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7 lg:col-span-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+          <p className="mb-1 text-xs font-bold uppercase tracking-[0.15em] text-orange-800">Chọn chỗ ngồi</p>
+          <h2 className="text-xl font-semibold text-stone-900">
             Sơ đồ bàn theo khung giờ ({timeSlot})
           </h2>
+          </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-6 text-xs font-medium text-gray-700">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-stone-600">
             <div className="flex items-center gap-2">
-              <span className="h-4 w-4 rounded border-2 border-emerald-600 bg-emerald-50" />
+              <span className="h-3.5 w-3.5 rounded border-2 border-emerald-600 bg-emerald-50" />
               <span>Trống</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-4 w-4 rounded border-2 border-red-600 bg-red-50" />
+              <span className="h-3.5 w-3.5 rounded border-2 border-red-500 bg-red-50" />
               <span>Đã đặt</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-4 w-4 rounded border-2 border-amber-500 bg-amber-50" />
+              <span className="h-3.5 w-3.5 rounded border-2 border-orange-700 bg-orange-50" />
               <span>Đang chọn</span>
             </div>
           </div>
+          </div>
 
           {loadingTables ? (
-            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                 <div key={n} className="h-24 animate-pulse rounded-xl bg-gray-100" />
               ))}
@@ -139,12 +149,12 @@ export const BookingPage: React.FC = () => {
               {tables.map((table) => {
                 const isSelected = selectedTable?._id === table._id;
                 let styleClass =
-                  'border-emerald-600 bg-emerald-50 text-emerald-950 hover:bg-emerald-100 cursor-pointer';
+                  'border-emerald-600 bg-emerald-50 text-emerald-950 hover:bg-emerald-100 cursor-pointer hover:shadow-md';
 
                 if (table.isBooked) {
-                  styleClass = 'border-red-600 bg-red-50 text-red-900 opacity-75 cursor-not-allowed';
+                  styleClass = 'border-red-300 bg-red-50 text-red-900 opacity-70 cursor-not-allowed';
                 } else if (isSelected) {
-                  styleClass = 'border-amber-500 bg-amber-100 text-amber-950 ring-2 ring-amber-400 cursor-pointer';
+                  styleClass = 'border-orange-800 bg-orange-50 text-orange-950 ring-2 ring-orange-800/20 cursor-pointer shadow-md';
                 }
 
                 return (
@@ -153,7 +163,7 @@ export const BookingPage: React.FC = () => {
                     type="button"
                     disabled={table.isBooked}
                     onClick={() => setSelectedTable(table)}
-                    className={`flex h-24 flex-col items-center justify-center rounded-xl border-2 p-3 text-center transition ${styleClass}`}
+                    className={`flex h-24 flex-col items-center justify-center rounded-2xl border-2 p-3 text-center transition ${styleClass}`}
                   >
                     <span className="text-sm font-bold">{table.tableNumber}</span>
                     <span className="mt-1 text-xs">
@@ -167,28 +177,29 @@ export const BookingPage: React.FC = () => {
         </div>
 
         {/* Cột phải: Form Thông tin đặt bàn */}
-        <div className="rounded-xl border border-gray-300 bg-white p-6 shadow-sm lg:col-span-5">
-          <h2 className="text-base font-bold uppercase text-red-700">Thông tin đặt bàn</h2>
+        <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7 lg:col-span-5">
+          <p className="mb-1 text-xs font-bold uppercase tracking-[0.15em] text-orange-800">Hoàn tất đặt chỗ</p>
+          <h2 className="text-xl font-semibold text-stone-900">Thông tin đặt bàn</h2>
 
           <form onSubmit={handleBookingSubmit} className="mt-4 space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">Ngày đặt:</label>
+              <label className="mb-1.5 block text-xs font-semibold text-stone-700">Ngày đặt</label>
               <input
                 type="date"
                 min={getTodayString()}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                className="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">Khung giờ:</label>
+              <label className="mb-1.5 block text-xs font-semibold text-stone-700">Khung giờ</label>
               <select
                 value={timeSlot}
                 onChange={(e) => setTimeSlot(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                className="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
               >
                 {TIME_SLOTS.map((slot) => (
                   <option key={slot} value={slot} disabled={isSlotPassed(date, slot)}>
@@ -199,7 +210,7 @@ export const BookingPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">Số lượng khách:</label>
+              <label className="mb-1.5 block text-xs font-semibold text-stone-700">Số lượng khách</label>
               <input
                 type="number"
                 min={1}
@@ -207,12 +218,12 @@ export const BookingPage: React.FC = () => {
                 value={guestCount}
                 onChange={(e) => setGuestCount(Number(e.target.value))}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                className="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">Bàn đang chọn:</label>
+              <label className="mb-1.5 block text-xs font-semibold text-stone-700">Bàn đang chọn</label>
               <input
                 type="text"
                 readOnly
@@ -221,37 +232,37 @@ export const BookingPage: React.FC = () => {
                     ? `${selectedTable.tableNumber} (${selectedTable.area} - ${selectedTable.capacity} ghế)`
                     : 'Chưa chọn bàn (Bấm vào bàn xanh bên trái)'
                 }
-                className="w-full rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-sm font-medium text-gray-800"
+                className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm font-medium text-stone-700"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">Họ tên & SĐT:</label>
+              <label className="mb-1.5 block text-xs font-semibold text-stone-700">Họ tên & SĐT</label>
               <input
                 type="text"
                 placeholder="Nguyễn Văn A - 09xx.xxx.xxx"
                 value={customerInfo}
                 onChange={(e) => setCustomerInfo(e.target.value)}
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                className="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">Ghi chú:</label>
+              <label className="mb-1.5 block text-xs font-semibold text-stone-700">Ghi chú</label>
               <input
                 type="text"
                 placeholder="Cần ghế trẻ em / Đặt trước món"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                className="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting || !selectedTable}
-              className="mt-2 w-full rounded-lg bg-red-700 py-3 text-sm font-bold uppercase text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50 transition"
+              className="mt-2 w-full rounded-full bg-stone-900 py-3.5 text-sm font-bold text-white transition hover:bg-orange-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {submitting ? 'Đang xử lý...' : 'Xác nhận đặt bàn'}
             </button>

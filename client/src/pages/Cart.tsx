@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { type RootState } from '../store/store';
+import { ArrowLeft, Check, ShoppingBag } from 'lucide-react';
 import {
   updateQuantity,
   removeFromCart,
@@ -26,60 +27,63 @@ export default function Cart() {
   if (ordered) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
-        <h2 className="text-3xl font-bold text-amber-500 mb-4">
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check size={30} /></div>
+        <h2 className="mb-4 font-serif text-3xl font-semibold text-stone-900">
           Đặt món thành công!
         </h2>
-        <p className="text-zinc-400 mb-8">
+        <p className="mb-8 text-stone-500">
           Nhà hàng đã ghi nhận yêu cầu của bạn và sẽ chuẩn bị ngay.
         </p>
         <Link
           to="/menu"
-          className="bg-amber-500 hover:bg-amber-600 text-zinc-950 font-semibold px-6 py-3 rounded-lg transition"
+          className="inline-flex items-center gap-2 rounded-full bg-stone-900 px-6 py-3 font-semibold text-white transition hover:bg-orange-900"
         >
-          Quay lại Thực đơn
+          <ArrowLeft size={16} /> Quay lại thực đơn
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold text-white mb-8">Giỏ Hàng Của Bạn</h1>
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-orange-800">Sẵn sàng cho bữa ăn ngon?</p>
+      <h1 className="mb-8 font-serif text-4xl font-semibold text-stone-900 sm:text-5xl">Giỏ hàng</h1>
 
       {items.length === 0 ? (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-10 text-center">
-          <p className="text-zinc-400 mb-6">Giỏ hàng đang trống.</p>
+        <div className="rounded-3xl border border-stone-200 bg-white px-6 py-14 text-center shadow-sm">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-stone-100 text-stone-500"><ShoppingBag size={23} /></div>
+          <p className="mb-6 text-stone-500">Giỏ hàng của bạn vẫn đang chờ món ngon.</p>
           <Link
             to="/menu"
-            className="bg-amber-500 hover:bg-amber-600 text-zinc-950 font-semibold px-6 py-2.5 rounded-lg transition"
+            className="inline-flex rounded-full bg-stone-900 px-6 py-3 font-semibold text-white transition hover:bg-orange-900"
           >
-            Xem Thực Đơn
+            Khám phá thực đơn
           </Link>
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl divide-y divide-zinc-800">
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+          <div className="divide-y divide-stone-100 overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
             {items.map((item) => (
               <div
                 key={item._id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6"
               >
                 <div className="flex items-center gap-4">
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="w-16 h-16 rounded-lg object-cover"
+                    className="h-20 w-20 rounded-2xl bg-stone-100 object-cover"
                   />
                   <div>
-                    <h3 className="font-semibold text-white">{item.name}</h3>
-                    <p className="text-sm text-amber-400">
+                    <h3 className="font-semibold text-stone-900">{item.name}</h3>
+                    <p className="mt-1 text-sm font-medium text-orange-900">
                       {item.price.toLocaleString('vi-VN')} đ
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <div className="flex items-center border border-zinc-700 rounded-lg overflow-hidden">
+                  <div className="flex items-center overflow-hidden rounded-full border border-stone-200">
                     <button
                       onClick={() =>
                         dispatch(
@@ -89,11 +93,11 @@ export default function Cart() {
                           })
                         )
                       }
-                      className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer"
+                      className="px-3 py-1.5 text-stone-700 transition hover:bg-stone-100"
                     >
                       -
                     </button>
-                    <span className="px-4 py-1 text-white text-sm">
+                    <span className="px-4 py-1.5 text-sm font-semibold text-stone-800">
                       {item.quantity}
                     </span>
                     <button
@@ -105,7 +109,7 @@ export default function Cart() {
                           })
                         )
                       }
-                      className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer"
+                      className="px-3 py-1.5 text-stone-700 transition hover:bg-stone-100"
                     >
                       +
                     </button>
@@ -113,7 +117,7 @@ export default function Cart() {
 
                   <button
                     onClick={() => dispatch(removeFromCart(item._id))}
-                    className="text-sm text-red-400 hover:text-red-300 cursor-pointer"
+                    className="text-sm font-medium text-stone-400 transition hover:text-red-700"
                   >
                     Xóa
                   </button>
@@ -122,19 +126,21 @@ export default function Cart() {
             ))}
           </div>
 
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <span className="text-zinc-400 text-sm">Tổng thanh toán:</span>
-              <p className="text-2xl font-bold text-amber-500">
+          <div className="sticky top-24 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <div className="mb-5">
+              <span className="text-sm text-stone-500">Tổng thanh toán</span>
+              <p className="mt-1 text-2xl font-bold text-orange-900">
                 {totalPrice.toLocaleString('vi-VN')} đ
               </p>
             </div>
+            <p className="mb-5 border-t border-stone-100 pt-4 text-xs leading-5 text-stone-500">Phí giao hàng và các yêu cầu đặc biệt sẽ được xác nhận khi nhà hàng tiếp nhận đơn.</p>
             <button
               onClick={handleCheckout}
-              className="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-zinc-950 font-semibold px-8 py-3 rounded-lg transition cursor-pointer"
+              className="w-full cursor-pointer rounded-full bg-stone-900 px-8 py-3 font-semibold text-white transition hover:bg-orange-900"
             >
               Xác nhận đặt món
             </button>
+            <Link to="/menu" className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-stone-500 transition hover:text-stone-900"><ArrowLeft size={14} /> Tiếp tục chọn món</Link>
           </div>
         </div>
       )}

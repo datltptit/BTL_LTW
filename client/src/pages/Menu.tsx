@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { Search, ShoppingBag } from 'lucide-react';
 import api, { formatVND } from '../services/api';
 import type { RootState } from '../store/store';
 import {
@@ -121,22 +122,35 @@ export default function Menu() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <header className="mb-8">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-orange-800">Từ căn bếp của chúng tôi</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-serif text-4xl font-semibold text-stone-900 sm:text-5xl">Thực đơn</h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-stone-500">Chọn món bạn yêu thích. Mỗi món đều được chuẩn bị tươi ngon ngay khi bạn gọi.</p>
+          </div>
+          <div className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-600">
+            <span className="font-semibold text-stone-900">{cartItems.reduce((sum, item) => sum + item.quantity, 0)}</span> món trong giỏ
+          </div>
+        </div>
+      </header>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Cột trái: SearchFilterBar + Lưới món ăn */}
         <div className="lg:col-span-8 space-y-6">
           {/* Tìm kiếm & Lọc danh mục */}
-          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-center shadow-sm">
+          <div className="space-y-4 rounded-3xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="relative flex-1">
+              <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm kiếm: Nhập tên món ăn..."
-                className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-red-600"
+                className="w-full rounded-xl border border-stone-200 bg-stone-50 py-3 pl-10 pr-4 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-orange-800 focus:bg-white focus:ring-4 focus:ring-orange-900/5"
               />
             </div>
-            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+            <div className="flex w-full flex-wrap gap-2">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
@@ -144,10 +158,10 @@ export default function Menu() {
                     setCategory(cat);
                     setPage(1);
                   }}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
+                  className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
                     category === cat
-                      ? 'bg-red-700 text-white'
-                      : 'bg-gray-100 text-slate-700 hover:bg-gray-200'
+                      ? 'bg-stone-900 text-white shadow-sm'
+                      : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                   }`}
                 >
                   {cat}
@@ -160,11 +174,11 @@ export default function Menu() {
           {loading ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="h-72 animate-pulse rounded-xl bg-gray-200" />
+                <div key={i} className="h-72 animate-pulse rounded-3xl bg-stone-200" />
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">
+            <div className="rounded-3xl border border-dashed border-stone-300 bg-white p-10 text-center text-stone-500">
               Không tìm thấy món ăn phù hợp.
             </div>
           ) : (
@@ -172,29 +186,32 @@ export default function Menu() {
               {items.map((item) => (
                 <div
                   key={item._id}
-                  className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex flex-col justify-between"
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-stone-900/10"
                 >
                   <div>
-                    <div className="mb-3 h-36 w-full overflow-hidden rounded-lg bg-gray-100">
+                    <div className="relative h-40 w-full overflow-hidden bg-stone-100">
                       <img
                         src={item.image}
                         alt={item.name}
-                        className="h-full w-full object-cover rounded-lg"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
+                      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-stone-700 backdrop-blur">{item.category}</span>
                     </div>
-                    <h3 className="font-semibold text-slate-900 mb-1">
+                    <div className="px-4 pt-4">
+                    <h3 className="font-semibold text-stone-900">
                       {item.name}
                     </h3>
-                    <p className="text-red-600 font-bold text-sm mb-3">
+                    <p className="mt-2 pb-4 text-sm font-bold text-orange-900">
                       {formatVND(item.price)}
                     </p>
+                    </div>
                   </div>
                   <button
                     disabled={!item.isAvailable}
                     onClick={() => handleAddToCart(item)}
-                    className="w-full bg-slate-900 hover:bg-slate-800 disabled:bg-gray-300 disabled:text-gray-500 text-white text-xs font-semibold py-2.5 rounded-lg transition cursor-pointer disabled:cursor-not-allowed"
+                    className="mx-4 mb-4 rounded-full bg-stone-900 py-2.5 text-xs font-semibold text-white transition hover:bg-orange-900 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500"
                   >
-                    {item.isAvailable ? '+ Thêm vào giỏ' : 'Hết món'}
+                    {item.isAvailable ? 'Thêm vào giỏ' : 'Tạm hết món'}
                   </button>
                 </div>
               ))}
@@ -209,8 +226,8 @@ export default function Menu() {
                   onClick={() => setPage(p)}
                   className={`h-9 w-9 rounded-lg text-sm font-semibold ${
                     page === p
-                      ? 'bg-red-700 text-white'
-                      : 'border bg-white text-gray-700 hover:bg-gray-100'
+                      ? 'bg-stone-900 text-white'
+                      : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
                   }`}
                 >
                   {p}
@@ -221,19 +238,23 @@ export default function Menu() {
         </div>
 
         {/* Cột phải: CartSidebar (Redux Toolkit) */}
-        <div className="lg:col-span-4 bg-white border-2 border-red-600 rounded-2xl overflow-hidden shadow-sm sticky top-20">
-          <div className="bg-red-700 text-white text-center font-bold py-3.5 text-sm tracking-wide">
-            GIỎ MÓN (Redux Toolkit)
+        <div className="sticky top-24 overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-lg shadow-stone-900/5 lg:col-span-4">
+          <div className="flex items-center gap-3 bg-stone-900 px-5 py-4 text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-amber-300"><ShoppingBag size={17} /></span>
+            <div>
+              <p className="text-sm font-bold">Giỏ món của bạn</p>
+              <p className="mt-0.5 text-xs text-stone-300">{cartItems.length} món đã chọn</p>
+            </div>
           </div>
           <div className="p-4 space-y-4">
             {orderMessage && (
               <div
                 className={`text-xs p-3 rounded-lg ${
                   orderMessage.includes('thành công')
-                    ? 'bg-emerald-50 border border-emerald-400 text-emerald-700'
+                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
                     : orderMessage.includes('thất bại') || orderMessage.includes('trống')
-                    ? 'bg-red-50 border border-red-400 text-red-700'
-                    : 'bg-gray-50 border border-gray-300 text-gray-700'
+                    ? 'bg-red-50 border border-red-200 text-red-700'
+                    : 'bg-stone-50 border border-stone-200 text-stone-700'
                 }`}
               >
                 {orderMessage}
@@ -241,8 +262,8 @@ export default function Menu() {
             )}
 
             {cartItems.length === 0 ? (
-              <p className="text-slate-400 text-sm text-center py-6">
-                Chưa có món nào trong giỏ.
+              <p className="py-7 text-center text-sm text-stone-400">
+                Giỏ món đang trống. Chọn món ngon để bắt đầu nhé!
               </p>
             ) : (
               <>
@@ -250,35 +271,35 @@ export default function Menu() {
                   {cartItems.map((item) => (
                     <div
                       key={item._id}
-                      className="border border-gray-200 rounded-lg p-3 flex items-center justify-between gap-2"
+                      className="flex items-center justify-between gap-2 rounded-2xl border border-stone-200 p-3"
                     >
                       <div>
-                        <p className="font-medium text-sm text-slate-900">
+                        <p className="text-sm font-semibold text-stone-900">
                           {item.name}
                         </p>
-                        <div className="flex items-center gap-2 mt-1 text-xs text-slate-600">
+                        <div className="mt-1 flex items-center gap-2 text-xs text-stone-600">
                           <button
                             onClick={() => handleChangeQuantity(item._id, -1)}
-                            className="px-1.5 py-0.5 bg-gray-100 hover:bg-gray-200 rounded cursor-pointer"
+                            className="rounded-md bg-stone-100 px-1.5 py-0.5 hover:bg-stone-200"
                           >
                             −
                           </button>
                           <span>x{item.quantity}</span>
                           <button
                             onClick={() => handleChangeQuantity(item._id, 1)}
-                            className="px-1.5 py-0.5 bg-gray-100 hover:bg-gray-200 rounded cursor-pointer"
+                            className="rounded-md bg-stone-100 px-1.5 py-0.5 hover:bg-stone-200"
                           >
                             +
                           </button>
                           <span className="text-slate-400">|</span>
-                          <span className="font-medium text-slate-800">
+                          <span className="font-semibold text-stone-800">
                             {formatVND(item.price * item.quantity)}
                           </span>
                         </div>
                       </div>
                       <button
                         onClick={() => handleRemoveFromCart(item._id)}
-                        className="text-red-500 hover:text-red-700 font-bold text-sm px-2 cursor-pointer"
+                        className="px-2 text-sm font-bold text-stone-400 hover:text-red-700"
                       >
                         ×
                       </button>
@@ -288,13 +309,13 @@ export default function Menu() {
 
                 {/* Chọn vị trí bàn phục vụ */}
                 <div className="mt-4">
-                  <label className="mb-1 block text-xs font-semibold text-gray-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-stone-700">
                     Vị trí bàn phục vụ:
                   </label>
                   <select
                     value={tableNumber}
                     onChange={(e) => setTableNumber(e.target.value)}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                    className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
                   >
                     {TABLE_OPTIONS.map((t) => (
                       <option key={t} value={t}>
@@ -311,15 +332,15 @@ export default function Menu() {
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Ghi chú bếp: Ít cay, không hành..."
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:border-red-600 focus:outline-none"
+                    className="w-full rounded-xl border border-stone-200 p-3 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
                   />
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t pt-3">
-                  <span className="text-sm font-semibold text-gray-700">
+                <div className="mt-4 flex items-center justify-between border-t border-stone-200 pt-4">
+                  <span className="text-sm font-semibold text-stone-700">
                     Tổng cộng:
                   </span>
-                  <span className="text-lg font-extrabold text-red-600">
+                  <span className="text-lg font-extrabold text-orange-900">
                     {formatVND(totalPrice)}
                   </span>
                 </div>
@@ -327,7 +348,7 @@ export default function Menu() {
                 <button
                   onClick={handleConfirmOrder}
                   disabled={submitting || cartItems.length === 0}
-                  className="mt-4 w-full rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:bg-gray-300 text-white font-bold py-3 rounded-xl transition cursor-pointer disabled:cursor-not-allowed"
+                  className="mt-4 w-full rounded-full bg-orange-900 py-3.5 font-bold text-white transition hover:bg-orange-950 disabled:cursor-not-allowed disabled:bg-stone-300"
                 >
                   {submitting ? 'Đang gửi đơn...' : 'XÁC NHẬN GỌI MÓN'}
                 </button>

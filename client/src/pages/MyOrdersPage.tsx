@@ -85,16 +85,21 @@ export const MyOrdersPage: React.FC = () => {
     : -1;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-7xl space-y-7 px-4 py-8 sm:px-6 sm:py-10">
+      <header>
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-orange-800">Mọi thứ trong tầm mắt</p>
+        <h1 className="font-serif text-4xl font-semibold text-stone-900 sm:text-5xl">Đơn hàng của tôi</h1>
+        <p className="mt-3 text-sm text-stone-500">Theo dõi món ăn và lịch đặt bàn của bạn tại đây.</p>
+      </header>
       {/* OrderStatusStepper (Thanh tiến trình 4 bước) */}
       {activeOrder && (
-        <section className="rounded-xl border-2 border-amber-500 bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-gray-800">
+        <section className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-stone-900">
             <span>
               ĐƠN HÀNG ĐANG PHỤC VỤ: {activeOrder.orderCode} &nbsp;|&nbsp; {activeOrder.tableNumber} &nbsp;|&nbsp; Tổng:{' '}
-              <span className="text-red-600">{formatVND(activeOrder.totalAmount)}</span>
+              <span className="text-orange-900">{formatVND(activeOrder.totalAmount)}</span>
             </span>
-            <span className="text-xs font-normal text-gray-500">Tự động cập nhật mỗi 15 giây</span>
+            <span className="text-xs font-normal text-stone-500">Tự động cập nhật mỗi 15 giây</span>
           </div>
 
           <div className="my-8 grid grid-cols-4 items-center">
@@ -105,20 +110,20 @@ export const MyOrdersPage: React.FC = () => {
                   {idx > 0 && (
                     <div
                       className={`absolute right-1/2 top-4 -z-0 h-1 w-full ${
-                        idx <= activeStepIndex ? 'bg-emerald-600' : 'bg-gray-200'
+                        idx <= activeStepIndex                         ? 'bg-emerald-600' : 'bg-stone-200'
                       }`}
                     />
                   )}
                   <div
                     className={`z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
-                      done ? 'bg-emerald-700 text-white' : 'bg-gray-300 text-gray-700'
+                      done ? 'bg-emerald-700 text-white' : 'bg-stone-200 text-stone-500'
                     }`}
                   >
                     {done ? <Check className="h-4 w-4" /> : idx + 1}
                   </div>
                   <span
                     className={`mt-2 text-center text-xs font-semibold ${
-                      done ? 'text-emerald-700' : 'text-gray-500'
+                      done ? 'text-emerald-700' : 'text-stone-500'
                     }`}
                   >
                     {step.label}
@@ -128,8 +133,8 @@ export const MyOrdersPage: React.FC = () => {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-4 text-sm">
-            <p className="text-gray-700">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-4 text-sm">
+            <p className="text-stone-700">
               <span className="font-semibold">Chi tiết món: </span>
               {activeOrder.items.map((i) => `${i.name} (x${i.quantity})`).join(', ')}
             </p>
@@ -137,7 +142,7 @@ export const MyOrdersPage: React.FC = () => {
             {activeOrder.status === 'pending' && (
               <button
                 onClick={() => handleCancelOrder(activeOrder._id)}
-                className="rounded-lg border border-red-400 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 transition"
+                className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
               >
                 Hủy đơn (nếu chưa nấu)
               </button>
@@ -147,59 +152,60 @@ export const MyOrdersPage: React.FC = () => {
       )}
 
       {/* Bảng Lịch sử Đặt bàn & Đơn hàng */}
-      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-base font-bold uppercase text-gray-800">
-          Lịch sử đặt bàn & đơn hàng
-        </h2>
+      <section className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+        <div className="border-b border-stone-100 px-5 py-5 sm:px-7">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-orange-800">Lịch sử</p>
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-stone-900">Đặt bàn & gọi món</h2>
+        </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead>
-              <tr className="bg-gray-100 text-xs font-semibold uppercase text-gray-600">
-                <th className="p-3">Mã</th>
-                <th className="p-3">Ngày / Giờ</th>
-                <th className="p-3">Loại</th>
-                <th className="p-3">Tổng tiền</th>
-                <th className="p-3">Trạng thái</th>
-                <th className="p-3">Thao tác</th>
+              <tr className="bg-stone-50 text-[11px] font-bold uppercase tracking-wide text-stone-500">
+                <th className="px-5 py-3.5">Mã</th>
+                <th className="px-5 py-3.5">Ngày / Giờ</th>
+                <th className="px-5 py-3.5">Loại</th>
+                <th className="px-5 py-3.5">Tổng tiền</th>
+                <th className="px-5 py-3.5">Trạng thái</th>
+                <th className="px-5 py-3.5">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-stone-100 text-stone-700">
               {bookings.map((b) => (
-                <tr key={b._id} className="hover:bg-gray-50">
-                  <td className="p-3 font-semibold">{b.bookingCode}</td>
-                  <td className="p-3">
+                <tr key={b._id} className="transition hover:bg-stone-50">
+                  <td className="px-5 py-4 font-semibold text-stone-900">{b.bookingCode}</td>
+                  <td className="px-5 py-4">
                     {b.date} - {b.timeSlot.split('-')[0].trim()}
                   </td>
-                  <td className="p-3">
+                  <td className="px-5 py-4">
                     Đặt {b.tableId?.tableNumber || 'bàn'} ({b.guestCount} khách)
                   </td>
-                  <td className="p-3 text-gray-400">—</td>
-                  <td className="p-3 font-semibold">
-                    {b.status === 'confirmed' && <span className="text-emerald-600">Đã xác nhận</span>}
-                    {b.status === 'pending' && <span className="text-amber-600">Chờ duyệt</span>}
-                    {b.status === 'completed' && <span className="text-gray-600">Hoàn tất</span>}
-                    {b.status === 'cancelled' && <span className="text-red-600">Đã hủy</span>}
+                  <td className="px-5 py-4 text-stone-400">—</td>
+                  <td className="px-5 py-4 font-semibold">
+                    {b.status === 'confirmed' && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs text-emerald-700">Đã xác nhận</span>}
+                    {b.status === 'pending' && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-700">Chờ duyệt</span>}
+                    {b.status === 'completed' && <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600">Hoàn tất</span>}
+                    {b.status === 'cancelled' && <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs text-red-700">Đã hủy</span>}
                   </td>
-                  <td className="p-3">
+                  <td className="px-5 py-4">
                     {['pending', 'confirmed'].includes(b.status) ? (
                       <button
                         onClick={() => handleCancelBooking(b._id)}
-                        className="font-medium text-red-600 hover:underline"
+                        className="font-medium text-red-700 hover:underline"
                       >
                         Hủy bàn
                       </button>
                     ) : (
-                      <span className="text-gray-400">—</span>
+                      <span className="text-stone-400">—</span>
                     )}
                   </td>
                 </tr>
               ))}
 
               {orders.map((o) => (
-                <tr key={o._id} className="hover:bg-gray-50">
-                  <td className="p-3 font-semibold">{o.orderCode}</td>
-                  <td className="p-3">
+                <tr key={o._id} className="transition hover:bg-stone-50">
+                  <td className="px-5 py-4 font-semibold text-stone-900">{o.orderCode}</td>
+                  <td className="px-5 py-4">
                     {new Date(o.createdAt).toLocaleString('vi-VN', {
                       day: '2-digit',
                       month: '2-digit',
@@ -207,25 +213,25 @@ export const MyOrdersPage: React.FC = () => {
                       minute: '2-digit',
                     })}
                   </td>
-                  <td className="p-3">Gọi món ({o.items.length} món)</td>
-                  <td className="p-3 font-semibold text-gray-900">{formatVND(o.totalAmount)}</td>
-                  <td className="p-3 font-semibold">
-                    {o.status === 'pending' && <span className="text-amber-600">Chờ xác nhận</span>}
-                    {o.status === 'cooking' && <span className="text-blue-600">Bếp đang nấu</span>}
-                    {o.status === 'serving' && <span className="text-indigo-600">Đang phục vụ</span>}
-                    {o.status === 'completed' && <span className="text-emerald-600">Hoàn tất</span>}
-                    {o.status === 'cancelled' && <span className="text-red-600">Đã hủy</span>}
+                  <td className="px-5 py-4">Gọi món ({o.items.length} món)</td>
+                  <td className="px-5 py-4 font-semibold text-stone-900">{formatVND(o.totalAmount)}</td>
+                  <td className="px-5 py-4 font-semibold">
+                    {o.status === 'pending' && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-700">Chờ xác nhận</span>}
+                    {o.status === 'cooking' && <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs text-blue-700">Bếp đang nấu</span>}
+                    {o.status === 'serving' && <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs text-indigo-700">Đang phục vụ</span>}
+                    {o.status === 'completed' && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs text-emerald-700">Hoàn tất</span>}
+                    {o.status === 'cancelled' && <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs text-red-700">Đã hủy</span>}
                   </td>
-                  <td className="p-3">
+                  <td className="px-5 py-4">
                     {o.status === 'pending' ? (
                       <button
                         onClick={() => handleCancelOrder(o._id)}
-                        className="font-medium text-red-600 hover:underline"
+                        className="font-medium text-red-700 hover:underline"
                       >
                         Hủy đơn
                       </button>
                     ) : (
-                      <span className="text-gray-500">Xem lại</span>
+                      <span className="text-stone-400">—</span>
                     )}
                   </td>
                 </tr>
@@ -233,7 +239,7 @@ export const MyOrdersPage: React.FC = () => {
 
               {bookings.length === 0 && orders.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-gray-400">
+                  <td colSpan={6} className="p-10 text-center text-stone-400">
                     Bạn chưa có lịch sử đặt bàn hay gọi món nào.
                   </td>
                 </tr>
