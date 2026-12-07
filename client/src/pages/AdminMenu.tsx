@@ -24,6 +24,18 @@ interface MenuItem {
   isAvailable: boolean;
 }
 
+interface Booking {
+  _id: string;
+  bookingCode: string;
+  customerName: string;
+  customerPhone: string;
+  date: string;
+  timeSlot: string;
+  guestCount: number;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  tableId?: { tableNumber: string };
+}
+
 const EMPTY_FORM = {
   name: '',
   price: '',
@@ -35,10 +47,14 @@ const EMPTY_FORM = {
 export default function AdminMenu() {
   const { user } = useSelector((state: RootState) => state.auth);
   const [items, setItems] = useState<MenuItem[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingActionId, setBookingActionId] = useState<string | null>(null);
+  const [bookingError, setBookingError] = useState('');
   const location = useLocation();
 
   if (!user || (user.role !== 'admin' && user.role !== 'staff')) {
@@ -54,8 +70,23 @@ export default function AdminMenu() {
     }
   };
 
+  const fetchBookings = async () => {
+    setBookingLoading(true);
+    setBookingError('');
+    try {
+      const res = await api.get('/bookings/admin');
+      setBookings(res.data?.data || []);
+    } catch (err) {
+      console.error('Lỗi tải lịch đặt bàn:', err);
+      setBookingError('Không thể tải lịch đặt bàn. Vui lòng thử lại.');
+    } finally {
+      setBookingLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchMenu();
+    fetchBookings();
   }, []);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -108,6 +139,22 @@ export default function AdminMenu() {
       console.error('Lỗi xóa món:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCancelNoShow = async (bookingId: string) => {
+    if (!window.confirm('Xác nhận khách không đến và hủy lịch đặt bàn này? Bàn sẽ được mở lại.')) return;
+
+    setBookingActionId(bookingId);
+    setBookingError('');
+    try {
+      await api.patch(`/bookings/admin/${bookingId}/cancel`);
+      await fetchBookings();
+    } catch (err) {
+      console.error('Lỗi hủy lịch đặt bàn:', err);
+      setBookingError('Không thể hủy lịch đặt bàn. Vui lòng thử lại.');
+    } finally {
+      setBookingActionId(null);
     }
   };
 
@@ -373,6 +420,77 @@ export default function AdminMenu() {
             </table>
           </div>
         </div>
+        <section className="mt-8 overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-5 sm:px-6">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-900">Quản lý đặt chỗ</p>
+              <h2 className="mt-1 font-serif text-2xl font-semibold text-stone-900">Lịch đặt bàn đang hoạt động</h2>
+              <p className="mt-1 text-sm text-stone-500">Đánh dấu hủy khi khách không đến để giải phóng bàn.</p>
+            </div>
+            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">
+              {bookings.length} lịch
+            </span>
+          </div>
+          {bookingError && (
+            <p className="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-700 sm:px-6">
+              {bookingError}
+            </p>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left">
+              <thead className="border-b border-stone-100 bg-stone-50">
+                <tr>
+                  <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wide text-stone-500">Mã đặt bàn</th>
+                  <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wide text-stone-500">Khách hàng</th>
+                  <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wide text-stone-500">Ngày / Giờ</th>
+                  <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wide text-stone-500">Bàn / Số khách</th>
+                  <th className="px-5 py-4 text-right text-[11px] font-bold uppercase tracking-wide text-stone-500">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {bookings.map((booking) => (
+                  <tr key={booking._id} className="transition-colors hover:bg-stone-50/80">
+                    <td className="px-5 py-4 font-semibold text-stone-900">{booking.bookingCode}</td>
+                    <td className="px-5 py-4">
+                      <p className="font-medium text-stone-900">{booking.customerName}</p>
+                      <p className="mt-1 text-xs text-stone-500">{booking.customerPhone}</p>
+                    </td>
+                    <td className="px-5 py-4 text-sm text-stone-600">
+                      {booking.date} · {booking.timeSlot}
+                    </td>
+                    <td className="px-5 py-4 text-sm text-stone-600">
+                      {booking.tableId?.tableNumber || 'Bàn'} · {booking.guestCount} khách
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      <button
+                        onClick={() => handleCancelNoShow(booking._id)}
+                        disabled={bookingActionId === booking._id}
+                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <X size={14} />
+                        {bookingActionId === booking._id ? 'Đang hủy...' : 'Khách không đến'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {!bookingLoading && bookings.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-5 py-12 text-center text-sm text-stone-400">
+                      Không có lịch đặt bàn nào đang hoạt động.
+                    </td>
+                  </tr>
+                )}
+                {bookingLoading && bookings.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-5 py-12 text-center text-sm text-stone-400">
+                      Đang tải lịch đặt bàn...
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
         </div>
       </main>
     </div>

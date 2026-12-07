@@ -4,13 +4,29 @@ const Booking = require('../models/Booking');
 const Table = require('../models/Table');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
-const { optionalAuth } = require('../middleware/authMiddleware');
+const { optionalAuth, protect, authorizeRoles } = require('../middleware/authMiddleware');
 
 function isPastDateTime(dateStr, timeSlotStr) {
   const startTime = timeSlotStr.split('-')[0].trim(); // VD: "19:00"
   const bookingDateTime = new Date(`${dateStr}T${startTime}:00+07:00`);
   return bookingDateTime.getTime() <= Date.now();
 }
+
+// GET /api/bookings/admin
+router.get(
+  '/admin',
+  protect,
+  authorizeRoles('admin', 'staff'),
+  asyncHandler(async (req, res) => {
+    const bookings = await Booking.find({
+      status: { $in: ['pending', 'confirmed'] },
+    })
+      .populate('tableId', 'tableNumber capacity area')
+      .sort({ date: 1, timeSlot: 1, createdAt: 1 });
+
+    res.status(200).json({ success: true, data: bookings });
+  })
+);
 
 // POST /api/bookings
 router.post(
@@ -85,6 +101,31 @@ router.get(
       .sort({ createdAt: -1 });
 
     res.status(200).json({ success: true, data: bookings });
+  })
+);
+
+// PATCH /api/bookings/admin/:id/cancel
+router.patch(
+  '/admin/:id/cancel',
+  protect,
+  authorizeRoles('admin', 'staff'),
+  asyncHandler(async (req, res) => {
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) {
+      throw new AppError('Không tìm thấy lịch đặt bàn.', 404);
+    }
+
+    if (!['pending', 'confirmed'].includes(booking.status)) {
+      throw new AppError('Lịch đặt bàn này không còn hoạt động.', 400);
+    }
+
+    booking.status = 'cancelled';
+    await booking.save();
+    res.status(200).json({
+      success: true,
+      message: 'Đã hủy lịch vì khách không đến.',
+      data: booking,
+    });
   })
 );
 
