@@ -6,12 +6,12 @@ const OrderDetail = require('../models/OrderDetail');
 const MenuItem = require('../models/MenuItem');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
-const { optionalAuth } = require('../middleware/authMiddleware');
+const { protect } = require('../middleware/authMiddleware');
 
 // POST /api/orders - Lưu Orders & Order_Details với Transaction
 router.post(
   '/',
-  optionalAuth,
+  protect,
   asyncHandler(async (req, res) => {
     const { items, note, tableNumber, customerName } = req.body;
 
@@ -116,7 +116,7 @@ router.post(
 // GET /api/orders/my
 router.get(
   '/my',
-  optionalAuth,
+  protect,
   asyncHandler(async (req, res) => {
     const userId = req.user ? req.user.id || req.user._id : null;
     const filter = userId ? { userId } : {};
@@ -144,7 +144,7 @@ router.get(
 // PATCH /api/orders/:id/cancel
 router.patch(
   '/:id/cancel',
-  optionalAuth,
+  protect,
   asyncHandler(async (req, res) => {
     const order = await Order.findById(req.params.id);
     if (!order) {

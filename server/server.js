@@ -25,6 +25,7 @@ app.use(
 
 app.use(express.json());
 
+// định tuyến file thực đơn(đọc yêu cầu từ đường dẫn và chuyển tiếp yêu cầu đến đúng file đảm nhận)
 app.use('/api/auth', authRoutes);
 app.use('/api/menu', menuRoutes);
 app.use('/api/tables', tableRoutes);

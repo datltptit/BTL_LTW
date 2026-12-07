@@ -39,6 +39,7 @@ export default function Menu() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cartItems = useSelector((state: RootState) => state.cart.items);
+  const authToken = useSelector((state: RootState) => state.auth.token);
 
   const totalPrice = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -99,6 +100,10 @@ export default function Menu() {
     if (cartItems.length === 0) {
       setOrderMessage('Giỏ hàng của bạn đang trống!');
       setTimeout(() => setOrderMessage(''), 3000);
+      return;
+    }
+    if (!authToken) {
+      navigate('/login', { state: { from: '/menu' } });
       return;
     }
     setSubmitting(true);
@@ -350,7 +355,11 @@ export default function Menu() {
                   disabled={submitting || cartItems.length === 0}
                   className="mt-4 w-full rounded-full bg-orange-900 py-3.5 font-bold text-white transition hover:bg-orange-950 disabled:cursor-not-allowed disabled:bg-stone-300"
                 >
-                  {submitting ? 'Đang gửi đơn...' : 'XÁC NHẬN GỌI MÓN'}
+                  {submitting
+                    ? 'Đang gửi đơn...'
+                    : authToken
+                      ? 'XÁC NHẬN GỌI MÓN'
+                      : 'ĐĂNG NHẬP ĐỂ GỌI MÓN'}
                 </button>
               </>
             )}

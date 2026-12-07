@@ -22,9 +22,9 @@ export default function Home() {
   useEffect(() => {
     const fetchFeatured = async () => {
       try {
-        // Giới hạn 4 món ở server để tối biến payload
+        // API hiện trả toàn bộ thực đơn, nên giới hạn món hiển thị tại trang chủ.
         const res = await api.get('/menu?limit=4');
-        setFeatured(res.data || []);
+        setFeatured(Array.isArray(res.data) ? res.data.slice(0, 4) : []);
       } catch (err) {
         console.error('Lỗi tải món nổi bật:', err);
       } finally {

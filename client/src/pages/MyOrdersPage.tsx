@@ -151,21 +151,20 @@ export const MyOrdersPage: React.FC = () => {
         </section>
       )}
 
-      {/* Bảng Lịch sử Đặt bàn & Đơn hàng */}
       <section className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
         <div className="border-b border-stone-100 px-5 py-5 sm:px-7">
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-orange-800">Lịch sử</p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold text-stone-900">Đặt bàn & gọi món</h2>
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-stone-900">Lịch sử đặt bàn</h2>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[700px] border-collapse text-left text-sm">
             <thead>
               <tr className="bg-stone-50 text-[11px] font-bold uppercase tracking-wide text-stone-500">
-                <th className="px-5 py-3.5">Mã</th>
-                <th className="px-5 py-3.5">Ngày / Giờ</th>
-                <th className="px-5 py-3.5">Loại</th>
-                <th className="px-5 py-3.5">Tổng tiền</th>
+                <th className="px-5 py-3.5">Mã đặt bàn</th>
+                <th className="px-5 py-3.5">Ngày</th>
+                <th className="px-5 py-3.5">Khung giờ</th>
+                <th className="px-5 py-3.5">Bàn / Số khách</th>
                 <th className="px-5 py-3.5">Trạng thái</th>
                 <th className="px-5 py-3.5">Thao tác</th>
               </tr>
@@ -174,13 +173,11 @@ export const MyOrdersPage: React.FC = () => {
               {bookings.map((b) => (
                 <tr key={b._id} className="transition hover:bg-stone-50">
                   <td className="px-5 py-4 font-semibold text-stone-900">{b.bookingCode}</td>
+                  <td className="px-5 py-4">{b.date}</td>
+                  <td className="px-5 py-4">{b.timeSlot}</td>
                   <td className="px-5 py-4">
-                    {b.date} - {b.timeSlot.split('-')[0].trim()}
+                    {b.tableId?.tableNumber || 'Bàn'} ({b.guestCount} khách)
                   </td>
-                  <td className="px-5 py-4">
-                    Đặt {b.tableId?.tableNumber || 'bàn'} ({b.guestCount} khách)
-                  </td>
-                  <td className="px-5 py-4 text-stone-400">—</td>
                   <td className="px-5 py-4 font-semibold">
                     {b.status === 'confirmed' && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs text-emerald-700">Đã xác nhận</span>}
                     {b.status === 'pending' && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-700">Chờ duyệt</span>}
@@ -201,7 +198,37 @@ export const MyOrdersPage: React.FC = () => {
                   </td>
                 </tr>
               ))}
+              {bookings.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="p-10 text-center text-stone-400">
+                    Bạn chưa có lịch sử đặt bàn nào.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
+      <section className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+        <div className="border-b border-stone-100 px-5 py-5 sm:px-7">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-orange-800">Lịch sử</p>
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-stone-900">Lịch sử gọi món</h2>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="bg-stone-50 text-[11px] font-bold uppercase tracking-wide text-stone-500">
+                <th className="px-5 py-3.5">Mã đơn</th>
+                <th className="px-5 py-3.5">Ngày / Giờ</th>
+                <th className="px-5 py-3.5">Số món</th>
+                <th className="px-5 py-3.5">Tổng tiền</th>
+                <th className="px-5 py-3.5">Trạng thái</th>
+                <th className="px-5 py-3.5">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100 text-stone-700">
               {orders.map((o) => (
                 <tr key={o._id} className="transition hover:bg-stone-50">
                   <td className="px-5 py-4 font-semibold text-stone-900">{o.orderCode}</td>
@@ -213,7 +240,7 @@ export const MyOrdersPage: React.FC = () => {
                       minute: '2-digit',
                     })}
                   </td>
-                  <td className="px-5 py-4">Gọi món ({o.items.length} món)</td>
+                  <td className="px-5 py-4">{o.items.length} món</td>
                   <td className="px-5 py-4 font-semibold text-stone-900">{formatVND(o.totalAmount)}</td>
                   <td className="px-5 py-4 font-semibold">
                     {o.status === 'pending' && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-700">Chờ xác nhận</span>}
@@ -236,11 +263,10 @@ export const MyOrdersPage: React.FC = () => {
                   </td>
                 </tr>
               ))}
-
-              {bookings.length === 0 && orders.length === 0 && (
+              {orders.length === 0 && (
                 <tr>
                   <td colSpan={6} className="p-10 text-center text-stone-400">
-                    Bạn chưa có lịch sử đặt bàn hay gọi món nào.
+                    Bạn chưa có lịch sử gọi món nào.
                   </td>
                 </tr>
               )}

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Link } from 'react-router-dom';
+import axios from 'axios';
+import { Link, useNavigate } from 'react-router-dom';
 import { type RootState } from '../store/store';
+import api from '../services/api';
 import { ArrowLeft, Check, ShoppingBag } from 'lucide-react';
 import {
   updateQuantity,
@@ -11,17 +13,45 @@ import {
 
 export default function Cart() {
   const { items } = useSelector((state: RootState) => state.cart);
+  const token = useSelector((state: RootState) => state.auth.token);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [ordered, setOrdered] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState('');
 
   const totalPrice = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
 
-  const handleCheckout = () => {
-    setOrdered(true);
-    dispatch(clearCart());
+  const handleCheckout = async () => {
+    if (!token) {
+      navigate('/login', { state: { from: '/cart' } });
+      return;
+    }
+
+    setSubmitting(true);
+    setOrderError('');
+    try {
+      await api.post('/orders', {
+        items: items.map((item) => ({
+          menuItemId: item._id,
+          quantity: item.quantity,
+        })),
+      });
+      dispatch(clearCart());
+      setOrdered(true);
+    } catch (error: unknown) {
+      const message = axios.isAxiosError<{ message?: string }>(error)
+        ? error.response?.data?.message || 'Không thể đặt món. Vui lòng thử lại.'
+        : error instanceof Error
+          ? error.message
+          : 'Không thể đặt món. Vui lòng thử lại.';
+      setOrderError(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (ordered) {
@@ -134,11 +164,21 @@ export default function Cart() {
               </p>
             </div>
             <p className="mb-5 border-t border-stone-100 pt-4 text-xs leading-5 text-stone-500">Phí giao hàng và các yêu cầu đặc biệt sẽ được xác nhận khi nhà hàng tiếp nhận đơn.</p>
+            {orderError && (
+              <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {orderError}
+              </p>
+            )}
             <button
               onClick={handleCheckout}
-              className="w-full cursor-pointer rounded-full bg-stone-900 px-8 py-3 font-semibold text-white transition hover:bg-orange-900"
+              disabled={submitting}
+              className="w-full cursor-pointer rounded-full bg-stone-900 px-8 py-3 font-semibold text-white transition hover:bg-orange-900 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Xác nhận đặt món
+              {submitting
+                ? 'Đang gửi đơn...'
+                : token
+                  ? 'Xác nhận đặt món'
+                  : 'Đăng nhập để đặt món'}
             </button>
             <Link to="/menu" className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-stone-500 transition hover:text-stone-900"><ArrowLeft size={14} /> Tiếp tục chọn món</Link>
           </div>

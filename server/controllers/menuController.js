@@ -1,5 +1,6 @@
 const MenuItem = require('../models/MenuItem');
 
+// khách chưa đăng nhập đi cửa này
 exports.getAllMenu = async (req, res, next) => {
   try {
     const { category, search } = req.query;
@@ -31,6 +32,7 @@ exports.getMenuById = async (req, res, next) => {
   }
 };
 
+// admin đi cửa này để chỉnh sửa món các thứ
 exports.createMenu = async (req, res, next) => {
   try {
     const item = await MenuItem.create(req.body);

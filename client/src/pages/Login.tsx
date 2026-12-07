@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { ArrowLeft, ArrowRight, UtensilsCrossed } from 'lucide-react';
 import api from '../services/api';
@@ -22,6 +22,13 @@ export default function Login({ mode: propMode = 'login' }: LoginProps) {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const requestedPath =
+    typeof location.state?.from === 'string' &&
+    location.state.from.startsWith('/') &&
+    !location.state.from.startsWith('//')
+      ? location.state.from
+      : '/';
 
   const toggleMode = () => {
     setError('');
@@ -36,7 +43,7 @@ export default function Login({ mode: propMode = 'login' }: LoginProps) {
       if (mode === 'register') {
         const res = await api.post('/auth/register', { name, email, phone, password });
         dispatch(setCredentials(res.data));
-        navigate('/');
+        navigate(requestedPath);
       } else {
         const res = await api.post('/auth/login', { email, password });
         dispatch(setCredentials(res.data));
@@ -44,7 +51,7 @@ export default function Login({ mode: propMode = 'login' }: LoginProps) {
         const role = res.data.user.role;
         if (role === 'admin') navigate('/admin/menu');
         else if (role === 'staff') navigate('/staff');
-        else navigate('/');
+        else navigate(requestedPath);
       }
     } catch (err: unknown) {
       const message =
