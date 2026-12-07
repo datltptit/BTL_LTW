@@ -21,6 +21,15 @@ interface MenuItem {
   isAvailable: boolean;
 }
 
+interface BookingOption {
+  _id: string;
+  bookingCode: string;
+  date: string;
+  timeSlot: string;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  tableId?: { tableNumber: string };
+}
+
 const CATEGORIES = ['Tất cả', 'Khai vị', 'Món chính', 'Món lẩu', 'Đồ uống', 'Tráng miệng'];
 const TABLE_OPTIONS = ['Bàn 01', 'Bàn 02', 'Bàn 03', 'Bàn 04', 'Bàn 05', 'Bàn 06', 'Bàn 07', 'Bàn 08', 'Bàn 09', 'Mang về'];
 
@@ -30,6 +39,8 @@ export default function Menu() {
   const [search, setSearch] = useState('');
   const [note, setNote] = useState('');
   const [tableNumber, setTableNumber] = useState('Mang về');
+  const [bookingOptions, setBookingOptions] = useState<BookingOption[]>([]);
+  const [selectedBookingId, setSelectedBookingId] = useState('');
   const [orderMessage, setOrderMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -73,6 +84,33 @@ export default function Menu() {
     return () => clearTimeout(timer);
   }, [category, search, page, fetchMenu]);
 
+  useEffect(() => {
+    if (!authToken) {
+      setBookingOptions([]);
+      setSelectedBookingId('');
+      return;
+    }
+
+    let active = true;
+    api.get('/bookings/my')
+      .then((res) => {
+        if (!active) return;
+        const bookings = Array.isArray(res.data?.data) ? res.data.data : [];
+        setBookingOptions(
+          bookings.filter((booking: BookingOption) =>
+            ['pending', 'confirmed'].includes(booking.status)
+          )
+        );
+      })
+      .catch((err) => {
+        if (active) console.error('Lỗi tải lịch đặt bàn:', err);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authToken]);
+
   const handleAddToCart = (item: MenuItem) => {
     dispatch(
       addToCart({
@@ -112,6 +150,7 @@ export default function Menu() {
         items: cartItems.map((i) => ({ menuItemId: i._id, quantity: i.quantity })),
         note,
         tableNumber,
+        bookingId: selectedBookingId || undefined,
       });
       dispatch(clearCart());
       setNote('');
@@ -314,12 +353,43 @@ export default function Menu() {
 
                 {/* Chọn vị trí bàn phục vụ */}
                 <div className="mt-4">
+                  {authToken && (
+                    <div className="mb-4">
+                      <label className="mb-1.5 block text-xs font-semibold text-stone-700">
+                        Liên kết lịch đặt bàn (không bắt buộc):
+                      </label>
+                      <select
+                        value={selectedBookingId}
+                        onChange={(e) => {
+                          const bookingId = e.target.value;
+                          setSelectedBookingId(bookingId);
+                          const booking = bookingOptions.find((option) => option._id === bookingId);
+                          if (booking?.tableId?.tableNumber) {
+                            setTableNumber(booking.tableId.tableNumber);
+                          }
+                        }}
+                        className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
+                      >
+                        <option value="">Không liên kết lịch đặt bàn</option>
+                        {bookingOptions.map((booking) => (
+                          <option key={booking._id} value={booking._id}>
+                            {booking.bookingCode} · {booking.date} · {booking.timeSlot} · {booking.tableId?.tableNumber || 'Bàn'}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-1.5 text-xs text-stone-500">
+                        Đơn liên kết sẽ được hủy nếu lịch đặt bàn bị hủy do khách không đến.
+                        {bookingOptions.length === 0 && ' Lịch đặt bàn cần thuộc tài khoản đang đăng nhập.'}
+                      </p>
+                    </div>
+                  )}
                   <label className="mb-1.5 block text-xs font-semibold text-stone-700">
                     Vị trí bàn phục vụ:
                   </label>
                   <select
                     value={tableNumber}
                     onChange={(e) => setTableNumber(e.target.value)}
+                    disabled={Boolean(selectedBookingId)}
                     className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
                   >
                     {TABLE_OPTIONS.map((t) => (

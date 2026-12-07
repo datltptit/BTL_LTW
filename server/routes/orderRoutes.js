@@ -4,6 +4,7 @@ const router = express.Router();
 const Order = require('../models/Order');
 const OrderDetail = require('../models/OrderDetail');
 const MenuItem = require('../models/MenuItem');
+const Booking = require('../models/Booking');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { protect } = require('../middleware/authMiddleware');
@@ -13,10 +14,23 @@ router.post(
   '/',
   protect,
   asyncHandler(async (req, res) => {
-    const { items, note, tableNumber, customerName } = req.body;
+    const { items, note, tableNumber, customerName, bookingId } = req.body;
 
     if (!Array.isArray(items) || items.length === 0) {
       throw new AppError('Giỏ hàng đang trống!', 400);
+    }
+
+    let linkedBooking = null;
+    if (bookingId) {
+      linkedBooking = await Booking.findOne({
+        _id: bookingId,
+        userId: req.user._id,
+        status: { $in: ['pending', 'confirmed'] },
+      }).populate('tableId', 'tableNumber');
+
+      if (!linkedBooking) {
+        throw new AppError('Lịch đặt bàn không hợp lệ hoặc không còn hoạt động.', 400);
+      }
     }
 
     // Lấy giá gốc từ DB để tính tổng tiền chính xác
@@ -49,6 +63,7 @@ router.post(
 
     const userId = req.user ? req.user.id || req.user._id : null;
     const orderCode = `#ORD-2026-${Math.floor(100 + Math.random() * 900)}`;
+    const orderTableNumber = linkedBooking?.tableId?.tableNumber || tableNumber || 'Bàn 03';
 
     const session = await mongoose.startSession();
     try {
@@ -59,7 +74,8 @@ router.post(
             {
               orderCode,
               userId,
-              tableNumber: tableNumber || 'Bàn 03',
+              bookingId: linkedBooking?._id || null,
+              tableNumber: orderTableNumber,
               customerName: customerName || (req.user && req.user.name) || 'Khách hàng',
               note: note || '',
               totalAmount,
@@ -87,7 +103,8 @@ router.post(
           fallbackOrder = await Order.create({
             orderCode,
             userId,
-            tableNumber: tableNumber || 'Bàn 03',
+            bookingId: linkedBooking?._id || null,
+            tableNumber: orderTableNumber,
             customerName: customerName || (req.user && req.user.name) || 'Khách hàng',
             note: note || '',
             totalAmount,

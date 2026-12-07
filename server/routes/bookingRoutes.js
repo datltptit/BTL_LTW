@@ -1,6 +1,8 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const Booking = require('../models/Booking');
+const Order = require('../models/Order');
 const Table = require('../models/Table');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
@@ -92,7 +94,7 @@ router.post(
 // GET /api/bookings/my
 router.get(
   '/my',
-  optionalAuth,
+  protect,
   asyncHandler(async (req, res) => {
     const userId = req.user ? req.user.id || req.user._id : null;
     const filter = userId ? { userId } : {};
@@ -110,21 +112,67 @@ router.patch(
   protect,
   authorizeRoles('admin', 'staff'),
   asyncHandler(async (req, res) => {
-    const booking = await Booking.findById(req.params.id);
-    if (!booking) {
-      throw new AppError('Không tìm thấy lịch đặt bàn.', 404);
+    const session = await mongoose.startSession();
+    let booking;
+    let cancelledOrders = 0;
+    try {
+      await session.withTransaction(async () => {
+        booking = await Booking.findById(req.params.id).session(session);
+        if (!booking) {
+          throw new AppError('Không tìm thấy lịch đặt bàn.', 404);
+        }
+
+        if (!['pending', 'confirmed'].includes(booking.status)) {
+          throw new AppError('Lịch đặt bàn này không còn hoạt động.', 400);
+        }
+
+        booking.status = 'cancelled';
+        await booking.save({ session });
+        const result = await Order.updateMany(
+          { bookingId: booking._id, status: 'pending' },
+          { $set: { status: 'cancelled' } },
+          { session }
+        );
+        cancelledOrders = result.modifiedCount;
+      });
+    } catch (txError) {
+      const transactionUnavailable =
+        txError.code === 20 ||
+        (txError.message && txError.message.includes('Transaction numbers are only allowed'));
+      if (!transactionUnavailable) {
+        throw txError;
+      }
+
+      booking = await Booking.findById(req.params.id);
+      if (!booking) {
+        throw new AppError('Không tìm thấy lịch đặt bàn.', 404);
+      }
+      if (!['pending', 'confirmed'].includes(booking.status)) {
+        throw new AppError('Lịch đặt bàn này không còn hoạt động.', 400);
+      }
+
+      const previousStatus = booking.status;
+      booking.status = 'cancelled';
+      await booking.save();
+      try {
+        const result = await Order.updateMany(
+          { bookingId: booking._id, status: 'pending' },
+          { $set: { status: 'cancelled' } }
+        );
+        cancelledOrders = result.modifiedCount;
+      } catch (fallbackError) {
+        booking.status = previousStatus;
+        await booking.save();
+        throw fallbackError;
+      }
+    } finally {
+      session.endSession();
     }
 
-    if (!['pending', 'confirmed'].includes(booking.status)) {
-      throw new AppError('Lịch đặt bàn này không còn hoạt động.', 400);
-    }
-
-    booking.status = 'cancelled';
-    await booking.save();
     res.status(200).json({
       success: true,
       message: 'Đã hủy lịch vì khách không đến.',
-      data: booking,
+      data: { booking, cancelledOrders },
     });
   })
 );

@@ -55,6 +55,7 @@ export default function AdminMenu() {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingActionId, setBookingActionId] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState('');
+  const [bookingNotice, setBookingNotice] = useState('');
   const location = useLocation();
 
   if (!user || (user.role !== 'admin' && user.role !== 'staff')) {
@@ -143,12 +144,19 @@ export default function AdminMenu() {
   };
 
   const handleCancelNoShow = async (bookingId: string) => {
-    if (!window.confirm('Xác nhận khách không đến và hủy lịch đặt bàn này? Bàn sẽ được mở lại.')) return;
+    if (!window.confirm('Xác nhận khách không đến? Lịch đặt bàn và các đơn gọi món đang chờ được liên kết sẽ bị hủy.')) return;
 
     setBookingActionId(bookingId);
     setBookingError('');
+    setBookingNotice('');
     try {
-      await api.patch(`/bookings/admin/${bookingId}/cancel`);
+      const res = await api.patch(`/bookings/admin/${bookingId}/cancel`);
+      const cancelledOrders = res.data?.data?.cancelledOrders || 0;
+      setBookingNotice(
+        cancelledOrders
+          ? `Đã hủy lịch đặt bàn và ${cancelledOrders} đơn gọi món đang chờ.`
+          : 'Đã hủy lịch đặt bàn. Không có đơn gọi món đang chờ được liên kết.'
+      );
       await fetchBookings();
     } catch (err) {
       console.error('Lỗi hủy lịch đặt bàn:', err);
@@ -425,7 +433,7 @@ export default function AdminMenu() {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-900">Quản lý đặt chỗ</p>
               <h2 className="mt-1 font-serif text-2xl font-semibold text-stone-900">Lịch đặt bàn đang hoạt động</h2>
-              <p className="mt-1 text-sm text-stone-500">Đánh dấu hủy khi khách không đến để giải phóng bàn.</p>
+              <p className="mt-1 text-sm text-stone-500">Hủy lịch và đơn gọi món đang chờ được liên kết khi khách không đến.</p>
             </div>
             <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">
               {bookings.length} lịch
@@ -434,6 +442,11 @@ export default function AdminMenu() {
           {bookingError && (
             <p className="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-700 sm:px-6">
               {bookingError}
+            </p>
+          )}
+          {bookingNotice && (
+            <p className="border-b border-emerald-100 bg-emerald-50 px-5 py-3 text-sm text-emerald-700 sm:px-6">
+              {bookingNotice}
             </p>
           )}
           <div className="overflow-x-auto">

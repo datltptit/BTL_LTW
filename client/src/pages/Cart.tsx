@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
@@ -11,6 +11,15 @@ import {
   clearCart,
 } from '../store/cartSlice';
 
+interface BookingOption {
+  _id: string;
+  bookingCode: string;
+  date: string;
+  timeSlot: string;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  tableId?: { tableNumber: string };
+}
+
 export default function Cart() {
   const { items } = useSelector((state: RootState) => state.cart);
   const token = useSelector((state: RootState) => state.auth.token);
@@ -19,6 +28,35 @@ export default function Cart() {
   const [ordered, setOrdered] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [orderError, setOrderError] = useState('');
+  const [bookings, setBookings] = useState<BookingOption[]>([]);
+  const [selectedBookingId, setSelectedBookingId] = useState('');
+
+  useEffect(() => {
+    if (!token) {
+      setBookings([]);
+      setSelectedBookingId('');
+      return;
+    }
+
+    let active = true;
+    api.get('/bookings/my')
+      .then((res) => {
+        if (!active) return;
+        const data = Array.isArray(res.data?.data) ? res.data.data : [];
+        setBookings(
+          data.filter((booking: BookingOption) =>
+            ['pending', 'confirmed'].includes(booking.status)
+          )
+        );
+      })
+      .catch((error) => {
+        if (active) console.error('Lỗi tải lịch đặt bàn:', error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   const totalPrice = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -39,6 +77,8 @@ export default function Cart() {
           menuItemId: item._id,
           quantity: item.quantity,
         })),
+        bookingId: selectedBookingId || undefined,
+        tableNumber: bookings.find((booking) => booking._id === selectedBookingId)?.tableId?.tableNumber,
       });
       dispatch(clearCart());
       setOrdered(true);
@@ -163,6 +203,35 @@ export default function Cart() {
                 {totalPrice.toLocaleString('vi-VN')} đ
               </p>
             </div>
+            {token && (
+              <div className="mb-5">
+                <label className="mb-1.5 block text-xs font-semibold text-stone-700">
+                  Liên kết lịch đặt bàn (không bắt buộc)
+                </label>
+                <select
+                  value={selectedBookingId}
+                  onChange={(e) => setSelectedBookingId(e.target.value)}
+                  className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
+                >
+                  <option value="">Không liên kết lịch đặt bàn</option>
+                  {bookings.map((booking) => (
+                    <option key={booking._id} value={booking._id}>
+                      {booking.bookingCode} · {booking.date} · {booking.timeSlot} · {booking.tableId?.tableNumber || 'Bàn'}
+                    </option>
+                  ))}
+                </select>
+                {bookings.length === 0 && (
+                  <p className="mt-1.5 text-xs text-stone-500">
+                    Bạn chưa có lịch đặt bàn đang hoạt động trên tài khoản này.
+                  </p>
+                )}
+                {bookings.length > 0 && (
+                  <p className="mt-1.5 text-xs text-stone-500">
+                    Đơn liên kết sẽ được hủy nếu lịch đặt bàn bị hủy do khách không đến.
+                  </p>
+                )}
+              </div>
+            )}
             <p className="mb-5 border-t border-stone-100 pt-4 text-xs leading-5 text-stone-500">Phí giao hàng và các yêu cầu đặc biệt sẽ được xác nhận khi nhà hàng tiếp nhận đơn.</p>
             {orderError && (
               <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
