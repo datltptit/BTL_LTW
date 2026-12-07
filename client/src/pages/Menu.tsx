@@ -31,14 +31,12 @@ interface BookingOption {
 }
 
 const CATEGORIES = ['Tất cả', 'Khai vị', 'Món chính', 'Món lẩu', 'Đồ uống', 'Tráng miệng'];
-const TABLE_OPTIONS = ['Bàn 01', 'Bàn 02', 'Bàn 03', 'Bàn 04', 'Bàn 05', 'Bàn 06', 'Bàn 07', 'Bàn 08', 'Bàn 09', 'Mang về'];
 
 export default function Menu() {
   const [items, setItems] = useState<MenuItem[]>([]);
   const [category, setCategory] = useState('Tất cả');
   const [search, setSearch] = useState('');
   const [note, setNote] = useState('');
-  const [tableNumber, setTableNumber] = useState('Mang về');
   const [bookingOptions, setBookingOptions] = useState<BookingOption[]>([]);
   const [selectedBookingId, setSelectedBookingId] = useState('');
   const [orderMessage, setOrderMessage] = useState('');
@@ -149,12 +147,10 @@ export default function Menu() {
       await api.post('/orders', {
         items: cartItems.map((i) => ({ menuItemId: i._id, quantity: i.quantity })),
         note,
-        tableNumber,
         bookingId: selectedBookingId || undefined,
       });
       dispatch(clearCart());
       setNote('');
-      setTableNumber('Mang về');
       setOrderMessage('Gọi món thành công! Đang chuyển sang trang theo dõi đơn...');
       setTimeout(() => navigate('/my-orders'), 1500);
     } catch (error: any) {
@@ -351,10 +347,8 @@ export default function Menu() {
                   ))}
                 </div>
 
-                {/* Chọn vị trí bàn phục vụ */}
-                <div className="mt-4">
-                  {authToken && (
-                    <div className="mb-4">
+                {authToken && (
+                  <div className="mt-4">
                       <label className="mb-1.5 block text-xs font-semibold text-stone-700">
                         Liên kết lịch đặt bàn (không bắt buộc):
                       </label>
@@ -363,10 +357,6 @@ export default function Menu() {
                         onChange={(e) => {
                           const bookingId = e.target.value;
                           setSelectedBookingId(bookingId);
-                          const booking = bookingOptions.find((option) => option._id === bookingId);
-                          if (booking?.tableId?.tableNumber) {
-                            setTableNumber(booking.tableId.tableNumber);
-                          }
                         }}
                         className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
                       >
@@ -381,24 +371,8 @@ export default function Menu() {
                         Đơn liên kết sẽ được hủy nếu lịch đặt bàn bị hủy do khách không đến.
                         {bookingOptions.length === 0 && ' Lịch đặt bàn cần thuộc tài khoản đang đăng nhập.'}
                       </p>
-                    </div>
-                  )}
-                  <label className="mb-1.5 block text-xs font-semibold text-stone-700">
-                    Vị trí bàn phục vụ:
-                  </label>
-                  <select
-                    value={tableNumber}
-                    onChange={(e) => setTableNumber(e.target.value)}
-                    disabled={Boolean(selectedBookingId)}
-                    className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-800 focus:ring-4 focus:ring-orange-900/5"
-                  >
-                    {TABLE_OPTIONS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                  </div>
+                )}
 
                 {/* Ghi chú bếp */}
                 <div className="mt-3">
